@@ -9,7 +9,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: #f4f6f8;
+      background-color: #f4f6f8;
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.22) 1.1px, transparent 1.1px);
+      background-size: 26px 26px;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: #0F172A;
       overflow: hidden;
@@ -17,8 +19,8 @@
 
     .top-controls {
       position: fixed;
-      top: 18px;
-      left: 22px;
+      top: 20px;
+      left: 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -27,18 +29,25 @@
     }
 
     .usb-btn {
-      border: 1px solid #0284c7;
-      background: #ffffff;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      background: rgba(255, 255, 255, 0.94);
       color: #0369a1;
-      padding: 8px 16px;
+      padding: 9px 17px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: all 0.16s ease;
     }
-    .usb-btn:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .usb-btn:hover {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      transform: translateY(-1px);
+    }
     .usb-btn.connected {
       background: #dcfce7;
       border-color: #16a34a;
@@ -50,50 +59,60 @@
       font-size: 0.78rem;
       font-weight: 600;
       color: #475569;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      padding: 7px 14px;
       border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .turn-off-btn {
       position: fixed;
-      top: 18px;
-      right: 22px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
+      top: 20px;
+      right: 24px;
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
-      padding: 8px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       cursor: pointer;
       z-index: 10;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: all 0.16s ease;
     }
-    .turn-off-btn:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .turn-off-btn:hover {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+      transform: translateY(-1px);
+    }
 
     .telemetry-bar {
       position: fixed;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 18px;
-      padding: 10px 22px;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 26px;
       border-radius: 999px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
       font-size: 0.88rem;
+      font-weight: 500;
       color: #475569;
+      font-variant-numeric: tabular-nums;
       z-index: 10;
     }
-    .telemetry-bar strong { color: #0f172a; }
+    .telemetry-bar strong { color: #0F172A; font-weight: 700; }
 
     .stage {
       height: 100%;
@@ -106,29 +125,29 @@
 
     .hero-block {
       width: 100%;
-      max-width: 720px;
+      max-width: 700px;
       min-height: 220px;
-      border-radius: 26px;
+      border-radius: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 36px 28px;
-      font-size: clamp(2.6rem, 7vw, 5rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
+      padding: 38px 30px;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      border: 3px solid transparent;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      border: 2.5px solid transparent;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .hero-block.pop {
-      animation: popBlink 0.75s ease-in-out infinite alternate;
+      animation: popBlink 0.95s ease-in-out infinite alternate;
     }
 
     @keyframes popBlink {
-      0%   { transform: scale(0.97); opacity: 0.7; }
-      100% { transform: scale(1.03); opacity: 1; }
+      0%   { transform: scale(0.99); opacity: 0.9; }
+      100% { transform: scale(1.015); opacity: 1; }
     }
 
     .state-NORMAL {
