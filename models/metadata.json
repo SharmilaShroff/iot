@@ -1,0 +1,38 @@
+{
+  "features": [
+    "inlet_volume_L",
+    "outlet_volume_L",
+    "difference_L",
+    "loss_percent"
+  ],
+  "window_minutes": 30,
+  "units": {
+    "inlet_volume_L": "litres per 30-min window",
+    "outlet_volume_L": "litres per 30-min window",
+    "difference_L": "litres per 30-min window",
+    "loss_percent": "percent of inlet volume lost"
+  },
+  "label_map": {
+    "0": "No Leakage",
+    "1": "Possible Leakage",
+    "2": "Leakage"
+  },
+  "classification_thresholds": {
+    "No Leakage": "loss_percent < 10.0%",
+    "Possible Leakage": "loss_percent 10.0% \u2013 <30.0%",
+    "Leakage": "loss_percent >= 30.0%"
+  },
+  "sensor_tolerance_pct": 2.0,
+  "model_name": "RandomForest",
+  "train_date": "2026-12-01",
+  "class_distribution": {
+    "train_No_Leakage": 5929,
+    "train_Possible_Leakage": 6094,
+    "train_Leakage": 4819,
+    "test_No_Leakage": 2114,
+    "test_Possible_Leakage": 765,
+    "test_Leakage": 1174
+  },
+  "data_warning": "Labels are derived DIRECTLY from loss_percent thresholds (0-10%=No Leakage, 10-30%=Possible Leakage, 30%+=Leakage). The ML model therefore learns these thresholds and will perform identically to the threshold rule on clean data. The model's value emerges when real sensor noise blurs the boundary. VALIDATE on real sensor readings before deployment.",
+  "sensor_note": "2-sensor setup: inlet flow meter + outlet flow meter. Readings are flow RATES in m3/h over 30-minute windows. Volume = rate * 0.5 h * 1000 L/m3."
+}

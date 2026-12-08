@@ -1,0 +1,29 @@
+======================================================================
+FINAL TEST RESULTS — RandomForest  (3-class)
+======================================================================
+
+CLASSIFICATION THRESHOLDS:
+  No Leakage       : loss_percent <  10%
+  Possible Leakage : loss_percent 10% – <30%
+  Leakage          : loss_percent >= 30%
+
+IMPORTANT NOTE:
+  Labels are derived from loss_percent thresholds. The ML model learns
+  these thresholds and matches the rule on clean data. Validate on real
+  sensor readings (with noise) before deployment.
+
+Model         : RandomForest
+Train date    : 2026-12-01
+Test Macro F1 : 1.0000
+Balanced acc  : 1.0000
+
+--- Threshold Baseline ---
+CV Macro F1   : 1.0000
+Test Macro F1 : 1.0000
+Balanced Acc  : 1.0000
+
+Confusion matrix rows=actual, cols=predicted
+             No Leakage  Possible Leakage  Leakage
+  No Leakage                     2114                   0                   0
+  Possible Leakage                  0                 765                   0
+  Leakage                           0                   0                1174

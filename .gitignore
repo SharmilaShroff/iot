@@ -1,0 +1,18 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw downloaded external datasets (~9.45 GB, exceeds GitHub 100 MB file limit)
+data/raw/
+*.crdownload
+*.tmp
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

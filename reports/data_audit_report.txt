@@ -1,0 +1,156 @@
+
+======================================================================
+  DATA AUDIT REPORT — Water Pipeline Condition Dataset
+======================================================================
+
+Dataset path : C:\Users\SHARMILA SHROFF\OneDrive\Desktop\mini project\iot\data\water_pipeline_condition_dataset.csv
+Report path  : C:\Users\SHARMILA SHROFF\OneDrive\Desktop\mini project\iot\reports\data_audit_report.txt
+
+--- Loading dataset ---
+
+Shape        : 20,895 rows × 29 columns
+
+--- Columns and data types ---
+
+  timestamp                           object       nunique=18,632  nulls=0
+  source_file                         object       nunique=6  nulls=0
+  scenario_id                         object       nunique=228  nulls=0
+  section                             object       nunique=4  nulls=0
+  pipe_id                             object       nunique=678  nulls=0
+  label                               object       nunique=5  nulls=0
+  leak_severity                       object       nunique=5  nulls=0
+  inspection_priority                 object       nunique=4  nulls=0
+  leak_rate_ls                        float64      nunique=2,265  nulls=0
+  leak_location_m                     float64      nunique=4  nulls=19,205
+  pressure_in                         float64      nunique=657  nulls=0
+  pressure_out                        float64      nunique=723  nulls=0
+  pressure_drop                       float64      nunique=670  nulls=0
+  flow_in                             float64      nunique=13,744  nulls=0
+  flow_out                            float64      nunique=13,628  nulls=0
+  flow_deficit                        float64      nunique=2,228  nulls=0
+  tank_level_m                        float64      nunique=194  nulls=0
+  temperature                         float64      nunique=575  nulls=0
+  diameter                            float64      nunique=15  nulls=0
+  pipe_length_m                       float64      nunique=5  nulls=0
+  pipe_material                       object       nunique=4  nulls=0
+  wall_thickness                      float64      nunique=517  nulls=0
+  wall_thickness_loss                 float64      nunique=452  nulls=0
+  pipe_age                            int64        nunique=25  nulls=0
+  vibration                           float64      nunique=1,472  nulls=0
+  acoustic                            float64      nunique=649  nulls=0
+  latitude                            float64      nunique=4  nulls=0
+  longitude                           float64      nunique=4  nulls=0
+  data_source                         object       nunique=6  nulls=0
+
+--- Units and temporal context ---
+
+  flow_in, flow_out, flow_deficit are FLOW RATES in m³/h.
+  Each row represents a 30-minute SCADA window (L-Town simulation).
+  Volume per window = flow_rate (m³/h) × 0.5 h × 1000 L/m³
+  These are NOT running totals — they are per-window averages.
+
+--- Timestamp range ---
+
+  Timestamp column : timestamp  (could not parse as datetime)
+
+--- Data source verification ---
+
+  data_source value counts:
+    real_scada_ltown                          17,520
+    real_experimental_pretoria                 1,350
+    real_municipal_sensor_network              1,000
+    real_material_thickness_inspection           580
+    real_experimental_signals_testbed            400
+    real_scada_blockage                           45
+  Contains SCADA/L-Town source: True
+
+--- Scenario / session IDs ---
+
+  Unique scenario_ids : 228
+  Rows per scenario   : min=1  max=336  median=10
+
+--- Class balance — ALL labels ---
+
+  leakage                         14,078  (67.4%)
+  damage                           4,776  (22.9%)
+  normal                           1,597  (7.6%)
+  atmospheric_corrosion              399  (1.9%)
+  blockage                            45  (0.2%)
+
+--- Class balance — BINARY subset (leakage vs normal only) ---
+
+  Rows in binary subset: 15,675
+  leakage                         14,078  (89.8%)
+  normal                           1,597  (10.2%)
+  Imbalance ratio (leakage:normal) ≈ 8.8:1
+
+--- Missing values per column ---
+
+  leak_location_m                      19,205  (91.91%)
+
+--- Duplicate rows ---
+
+  Duplicate rows: 0  (0.00%)
+
+--- Negative values in flow columns ---
+
+  flow_in              negative rows: 0
+  flow_out             negative rows: 0
+  flow_deficit         negative rows: 0
+
+--- flow_deficit consistency check (flow_deficit ≈ flow_in − flow_out) ---
+
+  Tolerance         : 1e-06
+  Matching rows     : 20,327  (97.3%)
+  Mismatching rows  : 568  (2.7%)
+  Max absolute diff : 48.700000
+
+--- flow_deficit distribution by label (leakage/normal subset) ---
+
+  normal:
+    min=0.0000  max=0.0000  mean=0.0000  zero_count=1,597
+  leakage:
+    min=0.0400  max=131.6200  mean=23.4300  zero_count=0
+
+======================================================================
+  !! CRITICAL WARNING — DATA LEAKAGE / TRIVIAL SEPARABILITY !!
+======================================================================
+
+flow_deficit ALONE perfectly separates leakage from normal:
+
+  ALL normal rows  : flow_deficit == 0.0  (exactly)
+  ALL leakage rows : flow_deficit  > 0.0  (exactly)
+
+This means ANY machine-learning model that sees flow_deficit
+(or derived features that encode the same information, such as
+difference_L = inlet_volume_L − outlet_volume_L) will achieve
+near-100% accuracy by simply learning a threshold.
+
+HIGH ACCURACY IN THIS DATASET DOES NOT PROVE REAL LEAK DETECTION.
+
+In production, flow_deficit is computed from the SAME two sensors
+(flow_in and flow_out).  The model is therefore learning a simple
+algebraic rule, not a generalizable pattern.
+
+Actions required before deployment:
+  1. Validate the model on REAL sensor data with known sensor noise.
+  2. Treat the threshold baseline as the primary benchmark.
+  3. The ML model's value is in handling noisy/uncertain sensor readings,
+     NOT in outperforming a perfect algebraic rule on clean data.
+
+
+--- Descriptive statistics for flow columns ---
+
+            flow_in      flow_out  flow_deficit
+count  20895.000000  20895.000000  20895.000000
+mean     216.712840    179.720179     37.183202
+std      110.219358    106.580225     36.423895
+min        0.740000      0.100000      0.000000
+25%      160.855000    117.175000      6.800000
+50%      227.150000    183.160000     24.550000
+75%      285.800000    242.100000     58.610000
+max     1194.310000    718.750000    573.260000
+
+======================================================================
+  END OF AUDIT REPORT
+======================================================================

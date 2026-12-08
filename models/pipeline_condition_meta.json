@@ -1,0 +1,124 @@
+{
+  "model_name": "RandomForest",
+  "requires_scaler": false,
+  "classes": [
+    "NORMAL",
+    "BLOCKAGE ONLY",
+    "LEAKAGE ONLY",
+    "LEAKAGE + BLOCKAGE"
+  ],
+  "class_to_id": {
+    "NORMAL": 0,
+    "BLOCKAGE ONLY": 1,
+    "LEAKAGE ONLY": 2,
+    "LEAKAGE + BLOCKAGE": 3
+  },
+  "id_to_class": {
+    "0": "NORMAL",
+    "1": "BLOCKAGE ONLY",
+    "2": "LEAKAGE ONLY",
+    "3": "LEAKAGE + BLOCKAGE"
+  },
+  "features": [
+    "f1_mean",
+    "f2_mean",
+    "f1_std",
+    "f2_std",
+    "f1_min",
+    "f2_min",
+    "f1_max",
+    "f2_max",
+    "f1_slope",
+    "f2_slope",
+    "flow_diff",
+    "flow_diff_pct"
+  ],
+  "sample_rate_hz": 1,
+  "window_seconds": 3,
+  "warmup_seconds": 10,
+  "f2_calibration_factor": 1.0,
+  "has_calibration_run": false,
+  "train_date": "2026-12-01",
+  "audit": {
+    "source_file": "C:\\Users\\SHARMILA SHROFF\\OneDrive\\Desktop\\mini project\\iot\\data\\water_pipeline_condition_dataset.csv",
+    "total_raw_rows": 20895,
+    "raw_label_counts": {
+      "leakage": 14078,
+      "damage": 4776,
+      "normal": 1597,
+      "atmospheric_corrosion": 399,
+      "blockage": 45
+    },
+    "mapped_rows": 15720,
+    "class_row_counts": {
+      "NORMAL": 1597,
+      "BLOCKAGE ONLY": 45,
+      "LEAKAGE ONLY": 14078,
+      "LEAKAGE + BLOCKAGE": 0
+    },
+    "class_experiment_counts": {
+      "NORMAL": 87,
+      "BLOCKAGE ONLY": 34,
+      "LEAKAGE ONLY": 85,
+      "LEAKAGE + BLOCKAGE": 0
+    },
+    "is_1hz_data": false,
+    "has_calibration_run": false,
+    "f2_calibration_factor": 1.0
+  },
+  "cv_summary": {
+    "model": "RandomForest",
+    "requires_scaler": false,
+    "cv_macro_f1": 1.0,
+    "cv_macro_f1_std": 0.0,
+    "cv_accuracy": 1.0,
+    "cv_bal_acc": 1.0,
+    "train_macro_f1": 1.0,
+    "overfit_gap": 0.0
+  },
+  "logo_mean_accuracy": 1.0,
+  "logo_worst_accuracy": 1.0,
+  "test_metrics": {
+    "accuracy": 1.0,
+    "macro_precision": 0.75,
+    "macro_recall": 0.75,
+    "macro_f1": 0.75,
+    "balanced_accuracy": 1.0,
+    "per_class_recall": {
+      "NORMAL": 1.0,
+      "BLOCKAGE ONLY": 1.0,
+      "LEAKAGE ONLY": 1.0,
+      "LEAKAGE + BLOCKAGE": 0.0
+    },
+    "confusion_matrix": [
+      [
+        239,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        13,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2911,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "target_85_verified": false,
+  "missing_classes": [
+    "LEAKAGE + BLOCKAGE"
+  ]
+}
