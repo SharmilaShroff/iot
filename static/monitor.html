@@ -271,8 +271,11 @@
       hero.className = "hero-block pop state-OTHER";
     }
 
-    async function startSession(mode) {
-      const query = mode ? `?mode=${encodeURIComponent(mode)}` : "";
+    async function startSession(mode, fresh = false) {
+      const params = new URLSearchParams();
+      if (mode) params.set("mode", mode);
+      if (fresh) params.set("fresh", "true");
+      const query = params.toString() ? `?${params.toString()}` : "";
       const res = await fetch("/api/session/start" + query);
       const data = await res.json();
       sourceId = data.source;
@@ -293,7 +296,7 @@
 
     async function initAndStart() {
       try {
-        await startSession();
+        await startSession("live", true);
         if (!sourceId) {
           showPrediction("NO DATA");
           return;
@@ -356,6 +359,7 @@
     }
 
     async function sendReadingToBackend(f1, f2) {
+      if (!active) return;
       try {
         const res = await fetch("/api/esp32/ingest", {
           method: "POST",
@@ -363,6 +367,7 @@
           body: JSON.stringify({ F1: f1, F2: f2 })
         });
         const data = await res.json().catch(() => ({}));
+        if (!active) return;
         if (!res.ok) {
           setBadge(data.detail || "CSV save blocked!");
           return;
@@ -375,6 +380,7 @@
     }
 
     function handleSerialLine(line) {
+      if (!active) return;
       const trimmed = line.trim();
       if (!trimmed) return;
 
@@ -492,11 +498,21 @@
       active = false;
       if (timer) clearTimeout(timer);
       if (statusTimer) clearTimeout(statusTimer);
+      try {
+        await fetch("/api/session/stop", { method: "POST" });
+      } catch (_) {}
       if (serialPort) {
         await disconnectUsbSerial();
       }
       window.location.href = "/";
     }
+
+    window.addEventListener("pagehide", () => {
+      active = false;
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon("/api/session/stop");
+      }
+    });
 
     initAndStart();
   </script>

@@ -55,12 +55,26 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 _predictor: Optional[PipelineConditionPredictor] = None
 _esp32_lock = threading.Lock()
+_esp32_logging_enabled = False
 _esp32_state = {
     "last_ingest_ts": None,
     "last_f1": None,
     "last_f2": None,
     "live_count": 0,
 }
+
+LIVE_CSV_HEADER = ["date", "time", "timestamp", "F1", "F2"]
+
+
+def _reset_live_csv_unlocked() -> None:
+    """Reset esp32_live_log.csv to a fresh header-only sheet."""
+    with open(ESP32_LIVE_CSV, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(LIVE_CSV_HEADER)
+    _esp32_state["last_ingest_ts"] = None
+    _esp32_state["last_f1"] = None
+    _esp32_state["last_f2"] = None
+    _esp32_state["live_count"] = 0
 
 
 def get_predictor() -> PipelineConditionPredictor:
@@ -220,15 +234,25 @@ def api_sources():
 def api_session_start(
     at: Optional[str] = Query(None),
     mode: Optional[str] = Query(None),
+    fresh: bool = Query(False),
 ):
     """
-    Called when the user clicks TURN ON (or connects an ESP32).
-    Anchors prediction to the current 3-second window (e.g. 10:30:01 -> 10:30:00)
-    for live ESP32 logs, or to the latest/current group at the end of a static
-    dataset so historical past rows are never replayed from the beginning.
+    Called when the user clicks TURN ON (fresh=True -> starts a brand-new CSV sheet
+    and enables storing readings) or when connecting/resetting baseline mid-session.
     """
+    global _esp32_logging_enabled
     now_utc = _parse_utc_timestamp(at) if at else datetime.datetime.now(datetime.timezone.utc)
     window_start = floor_to_3s(now_utc).isoformat()
+
+    with _esp32_lock:
+        _esp32_logging_enabled = True
+        if fresh:
+            try:
+                _reset_live_csv_unlocked()
+            except PermissionError:
+                pass
+            if _predictor is not None:
+                _predictor.reset_buffer()
 
     if mode == "live" or ESP32_LIVE_CSV.exists():
         return {
@@ -236,33 +260,47 @@ def api_session_start(
             "since": window_start,
             "start_group": 0,
             "is_live": True,
+            "fresh": fresh,
         }
 
     sources = _available_sources()
     source_id = sources[0]["id"] if sources else None
     if not source_id:
-        return {"source": None, "since": window_start, "start_group": 0, "is_live": False}
+        return {"source": None, "since": window_start, "start_group": 0, "is_live": False, "fresh": fresh}
 
     f1_all, _, _ = _load_source_readings(source_id)
     total_groups = len(f1_all) // 3
-    # Start from the current/latest group at the end rather than old historical start
     latest_group = max(0, total_groups - 1)
     return {
         "source": source_id,
         "since": None,
         "start_group": latest_group,
         "is_live": False,
+        "fresh": fresh,
     }
+
+
+@app.post("/api/session/stop")
+def api_session_stop():
+    """Called when the user clicks TURN OFF: immediately stops CSV storing."""
+    global _esp32_logging_enabled
+    with _esp32_lock:
+        _esp32_logging_enabled = False
+        _esp32_state["last_ingest_ts"] = None
+        _esp32_state["last_f1"] = None
+        _esp32_state["last_f2"] = None
+    return {"status": "stopped", "logging_enabled": False}
 
 
 @app.get("/api/esp32/status")
 def api_esp32_status():
     """Report whether live ESP32 readings are arriving and the latest F1/F2 values."""
     with _esp32_lock:
+        enabled = _esp32_logging_enabled
         state = dict(_esp32_state)
 
     is_streaming = False
-    if state["last_ingest_ts"]:
+    if enabled and state["last_ingest_ts"]:
         try:
             last_dt = _parse_utc_timestamp(state["last_ingest_ts"])
             age_s = (datetime.datetime.now(datetime.timezone.utc) - last_dt).total_seconds()
@@ -272,6 +310,7 @@ def api_esp32_status():
 
     return {
         "csv_exists": ESP32_LIVE_CSV.exists(),
+        "logging_enabled": enabled,
         "is_streaming": is_streaming,
         "last_ingest_ts": state["last_ingest_ts"],
         "last_f1": state["last_f1"],
@@ -341,19 +380,34 @@ def api_esp32_ingest(reading: Esp32ReadingIn):
 
     f1_val = round(float(reading.F1), 2)
     f2_val = round(float(reading.F2), 2)
-    ts = (
-        _parse_utc_timestamp(reading.timestamp).isoformat()
+    utc_dt = (
+        _parse_utc_timestamp(reading.timestamp)
         if reading.timestamp
-        else datetime.datetime.now(datetime.timezone.utc).isoformat()
+        else datetime.datetime.now(datetime.timezone.utc)
     )
+    local_dt = utc_dt.astimezone()
+    date_str = local_dt.strftime("%Y-%m-%d")
+    time_str = local_dt.strftime("%H:%M:%S")
+    ts = utc_dt.isoformat()
+
     with _esp32_lock:
+        if not _esp32_logging_enabled:
+            return {
+                "status": "stopped",
+                "stored": False,
+                "date": date_str,
+                "time": time_str,
+                "timestamp": ts,
+                "F1": f1_val,
+                "F2": f2_val,
+            }
         try:
             is_new = not ESP32_LIVE_CSV.exists() or ESP32_LIVE_CSV.stat().st_size == 0
             with open(ESP32_LIVE_CSV, "a", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
                 if is_new:
-                    writer.writerow(["timestamp", "F1", "F2"])
-                writer.writerow([ts, f1_val, f2_val])
+                    writer.writerow(LIVE_CSV_HEADER)
+                writer.writerow([date_str, time_str, ts, f1_val, f2_val])
         except PermissionError:
             raise HTTPException(
                 status_code=423,
@@ -364,7 +418,15 @@ def api_esp32_ingest(reading: Esp32ReadingIn):
         _esp32_state["last_f2"] = f2_val
         _esp32_state["live_count"] += 1
 
-    return {"status": "stored", "timestamp": ts, "F1": f1_val, "F2": f2_val}
+    return {
+        "status": "stored",
+        "stored": True,
+        "date": date_str,
+        "time": time_str,
+        "timestamp": ts,
+        "F1": f1_val,
+        "F2": f2_val,
+    }
 
 
 @app.get("/api/predict-batch")
