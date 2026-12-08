@@ -8,9 +8,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: #070b14;
+      background: #f1f5f9;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #f8fafc;
+      color: #0f172a;
       overflow: hidden;
     }
 
@@ -19,47 +19,50 @@
       top: 18px;
       left: 22px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       z-index: 10;
     }
 
     .usb-btn {
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: #0f172a;
-      color: #7dd3fc;
+      border: 1px solid #0284c7;
+      background: #ffffff;
+      color: #0369a1;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
     .usb-btn:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
     .usb-btn.connected {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: #22c55e;
-      color: #4ade80;
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
     }
     .usb-btn.connected:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
     .conn-badge {
       font-size: 0.78rem;
       font-weight: 600;
-      color: #94a3b8;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #475569;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       padding: 6px 12px;
       border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
     .turn-off-btn {
       position: fixed;
       top: 18px;
       right: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #1e293b;
-      color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -67,6 +70,7 @@
       letter-spacing: 0.05em;
       cursor: pointer;
       z-index: 10;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
     .turn-off-btn:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
@@ -79,15 +83,16 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 18px;
-      padding: 10px 20px;
+      padding: 10px 22px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
       font-size: 0.88rem;
-      color: #cbd5e1;
+      color: #475569;
       z-index: 10;
     }
-    .telemetry-bar strong { color: #f8fafc; }
+    .telemetry-bar strong { color: #0f172a; }
 
     .stage {
       height: 100%;
@@ -126,33 +131,34 @@
     }
 
     .state-NORMAL {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: #22c55e;
-      color: #4ade80;
-      box-shadow: 0 0 40px rgba(34, 197, 94, 0.28);
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+      box-shadow: 0 12px 36px rgba(22, 163, 74, 0.18);
     }
     .state-BLOCKAGE {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: #f59e0b;
-      color: #fbbf24;
-      box-shadow: 0 0 40px rgba(245, 158, 11, 0.28);
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #b45309;
+      box-shadow: 0 12px 36px rgba(217, 119, 6, 0.18);
     }
     .state-LEAKAGE {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: #ef4444;
-      color: #f87171;
-      box-shadow: 0 0 44px rgba(239, 68, 68, 0.36);
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #b91c1c;
+      box-shadow: 0 12px 40px rgba(220, 38, 38, 0.2);
     }
     .state-BOTH {
-      background: rgba(168, 85, 247, 0.22);
-      border-color: #a855f7;
-      color: #d8b4fe;
-      box-shadow: 0 0 44px rgba(168, 85, 247, 0.36);
+      background: #f3e8ff;
+      border-color: #9333ea;
+      color: #7e22ce;
+      box-shadow: 0 12px 40px rgba(147, 51, 234, 0.2);
     }
     .state-OTHER {
-      background: rgba(148, 163, 184, 0.14);
-      border-color: #64748b;
-      color: #cbd5e1;
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
   </style>
 </head>
