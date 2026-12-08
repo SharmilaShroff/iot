@@ -5,20 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Water Pipeline Monitor — TURN ON</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
       width: 100%;
-      background-color: #f1f5f9;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #0f172a;
+      background-color: #f4f6f8;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #0F172A;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 36px;
+      padding: 24px;
       overflow: hidden;
     }
 
+    .page-heading {
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #0F172A;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
     .turn-on-btn {
+      margin-top: 10px;
       width: 230px;
       height: 230px;
       border-radius: 50%;
@@ -75,7 +89,8 @@
   </style>
 </head>
 <body>
-  <button class="turn-on-btn" onclick="window.location.href='/monitor'" aria-label="Turn On Pipeline Prediction">
+  <h1 class="page-heading">TURN ON IOT PREDICTION</h1>
+  <button class="turn-on-btn" onclick="window.location.href='/monitor'" aria-label="Turn On IoT Prediction">
     <svg class="power-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2v10"></path>
       <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
